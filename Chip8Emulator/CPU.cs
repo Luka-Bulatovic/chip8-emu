@@ -153,6 +153,52 @@ namespace Chip8Emulator
                 if (_registers.V[instruction.X] != _registers.V[instruction.Y])
                     _registers.PC += 2;
             }
+            else if(instruction.H == 8) // Arithmetic and logical instructions
+            {
+                switch (instruction.N)
+                {
+                    case 0:
+                        _registers.V[instruction.X] = _registers.V[instruction.Y];
+                        break;
+                    case 1:
+                        _registers.V[instruction.X] |= _registers.V[instruction.Y];
+                        break;
+                    case 2:
+                        _registers.V[instruction.X] &= _registers.V[instruction.Y];
+                        break;
+                    case 3:
+                        _registers.V[instruction.X] ^= _registers.V[instruction.Y];
+                        break;
+                    case 4:
+                        if (_registers.V[instruction.X] + _registers.V[instruction.Y] > 255)
+                            _registers.V[0xF] = 1; // Set carry flag
+                        else
+                            _registers.V[0xF] = 0;
+
+                        _registers.V[instruction.X] += _registers.V[instruction.Y];
+                        break;
+                    case 5:
+                        if (_registers.V[instruction.X] < _registers.V[instruction.Y])
+                            _registers.V[0xF] = 0; // Clear carry flag if we "underflow"
+                        else
+                            _registers.V[0xF] = 1;
+
+                        // TODO: Check what happens with carry flag if they are equal?
+
+                        _registers.V[instruction.X] -= _registers.V[instruction.Y];
+                        break;
+                    case 6:
+                        // TODO: Set VX to VY before shift? Make this configurable for different interpreters
+                        _registers.V[0xF] = (byte)(_registers.V[instruction.X] & 0x1); // Store least significant bit in VF before shift
+                        _registers.V[instruction.X] >>= 1;
+                        break;
+                    case 0xE:
+                        // TODO: Set VX to VY before shift? Make this configurable for different interpreters
+                        _registers.V[0xF] = (byte)((_registers.V[instruction.X] & 0x80) >> 7); // Store most significant bit in VF before shift
+                        _registers.V[instruction.X] <<= 1;
+                        break;
+                }
+            }
             else
             {
                 throw new NotImplementedException($"Instruction {instruction.Value:X4} not implemented yet!");
