@@ -92,36 +92,36 @@ namespace Chip8Emulator
 
         private void DecodeAndExecute(Instruction instruction)
         {
-            if(instruction.Value == 0x00E0) // Clear screen
+            if (instruction.Value == 0x00E0) // Clear screen
             {
                 _display.Clear();
             }
-            else if(instruction.H == 1) // Jump
+            else if (instruction.H == 1) // Jump
             {
                 _registers.PC = instruction.NNN;
             }
-            else if(instruction.H == 2) // Enter subroutine
+            else if (instruction.H == 2) // Enter subroutine
             {
                 _memory.Stack.Push(_registers.PC);
                 _registers.PC = instruction.NNN;
             }
-            else if(instruction.Value == 0x00EE) // Exit subroutine
+            else if (instruction.Value == 0x00EE) // Exit subroutine
             {
                 _registers.PC = _memory.Stack.Pop();
             }
-            else if(instruction.H == 6)
+            else if (instruction.H == 6)
             {
                 _registers.V[instruction.X] = instruction.NN;
             }
-            else if(instruction.H == 7)
+            else if (instruction.H == 7)
             {
                 _registers.V[instruction.X] += instruction.NN;
             }
-            else if(instruction.H == 0x0A)
+            else if (instruction.H == 0x0A)
             {
                 _registers.I = instruction.NNN;
             }
-            else if(instruction.H == 0x0D)
+            else if (instruction.H == 0x0D)
             {
                 byte x = (byte)(_registers.V[instruction.X] % Display.Width);
                 byte y = (byte)(_registers.V[instruction.Y] % Display.Height);
@@ -133,15 +133,29 @@ namespace Chip8Emulator
                 if (flippedOnPixel)
                     _registers.V[0xF] = 1;
             }
-            else if(instruction.H == 3) // Skip next instruction if VX == NN
+            else if (instruction.H == 3) // Skip next instruction if VX == NN
             {
-                if(_registers.V[instruction.X] == instruction.NN)
+                if (_registers.V[instruction.X] == instruction.NN)
                     _registers.PC += 2;
             }
-            else if(instruction.H == 4) // Skip next instruction if VX != NN
+            else if (instruction.H == 4) // Skip next instruction if VX != NN
             {
-                if(_registers.V[instruction.X] != instruction.NN)
+                if (_registers.V[instruction.X] != instruction.NN)
                     _registers.PC += 2;
+            }
+            else if (instruction.H == 5 && instruction.N == 0) // Skip next instruction if VX == VY
+            {
+                if(_registers.V[instruction.X] == _registers.V[instruction.Y])
+                    _registers.PC += 2;
+            }
+            else if (instruction.H == 9 && instruction.N == 0) // Skip next instruction if VX != VY
+            {
+                if (_registers.V[instruction.X] != _registers.V[instruction.Y])
+                    _registers.PC += 2;
+            }
+            else
+            {
+                throw new NotImplementedException($"Instruction {instruction.Value:X4} not implemented yet!");
             }
         }
 
